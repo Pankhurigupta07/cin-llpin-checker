@@ -667,18 +667,23 @@
     }
 
     // Cross-checks
-    if (listing === 'L' && companyType === 'PTC') {
+    const privateCodes = ['PTC','OPC','PVT','FTC','ULT','PLT','GAT'];
+    const publicCodes = ['PLC','FLC','ULL','GAP'];
+    if (listing === 'L' && privateCodes.includes(companyType)) {
       result.errors.push({
         field: 'Consistency check',
-        message: 'This CIN starts with "L" (Listed) but uses "PTC" (Private Limited Company). A listed company cannot be a private limited company. Check the listing status or company type.',
-        positions: null
+        message: 'This CIN starts with "L" (Listed) but uses "' + companyType + '" (' + (companyTypeName || 'a private/unlisted company type') + '). A listed company cannot be a private company type. Check the listing status or company type.',
+        positions: [0,1]
       });
     }
-    if (listing === 'L' && companyType === 'OPC') {
+    if (listing === 'U' && publicCodes.includes(companyType) && companyType !== 'NPL') {
+      // Public companies can be unlisted; this is common. No error.
+    }
+    if (listing === 'L' && companyType === 'NPL') {
       result.errors.push({
         field: 'Consistency check',
-        message: 'This CIN starts with "L" (Listed) but uses "OPC" (One Person Company). A One Person Company cannot be listed.',
-        positions: null
+        message: 'This CIN starts with "L" (Listed) but uses "NPL" (Not-for-Profit/Section 8). Section 8 companies are not listed on stock exchanges.',
+        positions: [0,1]
       });
     }
 
